@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tour Planner – Đà Nẵng · Hội An · Huế</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F2ED;
+  --surface: #FDFCFA;
+  --surface2: #F0EDE6;
+  --border: #E2DDD5;
+  --border2: #C8C2B7;
+  --text: #1A1714;
+  --text2: #6B6560;
+  --text3: #9E9890;
+  --accent: #B85C38;
+  --accent2: #E8A87C;
+  --accent-bg: #FBF0EA;
+  --green: #3D6B4F;
+  --green-bg: #EAF2ED;
+  --blue: #2B5BA8;
+  --blue-bg: #EAF0FB;
+  --amber: #8B6914;
+  --amber-bg: #FBF5E0;
+  --red: #A03030;
+  --red-bg: #FBECEC;
+  --font-display: 'DM Serif Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.10), 0 8px 24px rgba(0,0,0,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* HEADER */
+.header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+.logo { font-family: var(--font-display); font-size: 22px; color: var(--text); letter-spacing: -0.3px; }
+.logo span { color: var(--accent); }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.btn { font-family: var(--font-body); font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border2); background: transparent; color: var(--text); cursor: pointer; transition: all .15s; }
+.btn:hover { background: var(--surface2); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: #A04E2D; border-color: #A04E2D; }
+.badge-live { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--green); background: var(--green-bg); padding: 4px 10px; border-radius: 20px; font-weight: 500; }
+.badge-live::before { content:''; width:6px; height:6px; border-radius:50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* LAYOUT */
+.main { display: grid; grid-template-columns: 260px 1fr 300px; min-height: calc(100vh - 64px); }
+
+/* LEFT SIDEBAR */
+.sidebar-left { background: var(--surface); border-right: 1px solid var(--border); padding: 24px 16px; overflow-y: auto; }
+.sidebar-section { margin-bottom: 28px; }
+.sidebar-label { font-size: 10px; font-weight: 600; letter-spacing: 1px; color: var(--text3); text-transform: uppercase; margin-bottom: 10px; padding: 0 8px; }
+.day-nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; transition: all .15s; margin-bottom: 2px; }
+.day-nav-item:hover { background: var(--surface2); }
+.day-nav-item.active { background: var(--accent-bg); }
+.day-num-badge { width: 28px; height: 28px; border-radius: 7px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--text2); flex-shrink: 0; }
+.day-nav-item.active .day-num-badge { background: var(--accent); color: #fff; }
+.day-nav-info { flex: 1; min-width: 0; }
+.day-nav-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.day-nav-date { font-size: 11px; color: var(--text3); }
+.tour-meta { background: var(--surface2); border-radius: var(--radius); padding: 14px; }
+.tour-meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.tour-meta-row:last-child { border-bottom: none; }
+.tour-meta-key { color: var(--text2); }
+.tour-meta-val { font-weight: 500; font-size: 12px; }
+
+/* MAIN CONTENT */
+.content { overflow-y: auto; padding: 32px; }
+.day-header { margin-bottom: 24px; }
+.day-title-row { display: flex; align-items: baseline; gap: 16px; margin-bottom: 8px; }
+.day-big-title { font-family: var(--font-display); font-size: 28px; color: var(--text); }
+.day-date-badge { font-size: 12px; font-weight: 500; color: var(--accent); background: var(--accent-bg); padding: 3px 10px; border-radius: 20px; }
+.day-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat-pill { font-size: 12px; color: var(--text2); background: var(--surface); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; }
+.stat-pill.added { color: var(--blue); background: var(--blue-bg); border-color: transparent; }
+
+/* TIMELINE */
+.timeline { position: relative; }
+.timeline-line { position: absolute; left: 52px; top: 0; bottom: 0; width: 1px; background: var(--border); z-index: 0; }
+.tl-item { display: grid; grid-template-columns: 52px 1fr; gap: 0; margin-bottom: 8px; position: relative; z-index: 1; }
+.tl-time { text-align: right; padding-right: 16px; padding-top: 12px; font-size: 11px; color: var(--text3); font-weight: 500; white-space: nowrap; }
+.tl-dot { position: absolute; left: 48px; top: 14px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--surface); background: var(--border2); z-index: 2; }
+.tl-dot.og { background: var(--text2); }
+.tl-dot.add { background: var(--blue); }
+.tl-dot.tr { background: var(--accent2); }
+.tl-dot.ml { background: var(--green); }
+.tl-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-left: 16px; transition: all .2s; }
+.tl-card:hover { border-color: var(--border2); box-shadow: var(--shadow); transform: translateY(-1px); }
+.tl-card.og { }
+.tl-card.add { border-color: #C5D8F7; background: #FAFCFF; }
+.tl-card.tr { border-color: #DEDAD0; background: #FDFCF8; }
+.tl-card.ml { border-color: #C5DDD0; background: #FAFDF9; }
+.tl-card.fr { border-color: var(--border); background: var(--surface2); }
+.tl-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.tl-card-title { font-size: 14px; font-weight: 500; flex: 1; }
+.tl-type-badge { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+.type-og { background: var(--surface2); color: var(--text2); }
+.type-add { background: var(--blue-bg); color: var(--blue); }
+.type-tr { background: var(--amber-bg); color: var(--amber); }
+.type-ml { background: var(--green-bg); color: var(--green); }
+.type-fr { background: var(--surface2); color: var(--text3); }
+.tl-card-sub { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.tl-card-dur { font-size: 11px; color: var(--text3); }
+.tl-card-dur b { color: var(--text2); }
+.tl-note-box { font-size: 12px; color: var(--text2); background: var(--blue-bg); border-left: 3px solid var(--blue); padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 12px 0 12px 16px; }
+
+/* EDIT INLINE */
+.tl-card-title[contenteditable="true"] { outline: none; border-bottom: 1.5px solid var(--accent); background: transparent; }
+.edit-actions { display: flex; gap: 6px; margin-top: 8px; }
+.btn-sm { font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border2); background: transparent; color: var(--text2); cursor: pointer; }
+.btn-sm:hover { background: var(--surface2); }
+.btn-sm.green { border-color: var(--green); color: var(--green); }
+.btn-sm.red { border-color: var(--red); color: var(--red); }
+
+/* ADD ACTIVITY BUTTON */
+.add-activity-btn { display: flex; align-items: center; gap: 8px; margin-left: 16px; margin-top: 4px; margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius); border: 1.5px dashed var(--border2); background: transparent; color: var(--text3); font-family: var(--font-body); font-size: 13px; cursor: pointer; width: calc(100% - 16px); transition: all .15s; }
+.add-activity-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+/* RIGHT SIDEBAR */
+.sidebar-right { background: var(--surface); border-left: 1px solid var(--border); padding: 24px 16px; overflow-y: auto; }
+.panel-title { font-family: var(--font-display); font-size: 17px; margin-bottom: 16px; }
+.comment-list { margin-bottom: 16px; }
+.comment { padding: 10px 12px; background: var(--surface2); border-radius: var(--radius); margin-bottom: 8px; }
+.comment-header { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+.avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+.avatar-a { background: var(--accent-bg); color: var(--accent); }
+.avatar-b { background: var(--blue-bg); color: var(--blue); }
+.comment-name { font-size: 12px; font-weight: 500; }
+.comment-time { font-size: 11px; color: var(--text3); margin-left: auto; }
+.comment-text { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.comment-input-wrap { display: flex; flex-direction: column; gap: 8px; }
+.comment-input { font-family: var(--font-body); font-size: 13px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface2); color: var(--text); resize: none; width: 100%; outline: none; }
+.comment-input:focus { border-color: var(--accent); }
+.user-select { display: flex; gap: 6px; margin-bottom: 4px; }
+.user-btn { flex: 1; padding: 6px; border-radius: 7px; border: 1px solid var(--border); background: transparent; font-size: 12px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all .15s; }
+.user-btn.selected-a { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+.user-btn.selected-b { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
+
+/* PRICE BOX */
+.price-box { background: var(--surface2); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+.price-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.price-row:last-child { border: none; font-weight: 600; font-size: 14px; }
+.price-key { color: var(--text2); }
+.status-row { display: flex; flex-direction: column; gap: 6px; }
+.status-item { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 7px 10px; border-radius: 8px; background: var(--surface2); }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; }
+.status-green { background: var(--green); }
+.status-amber { background: #D4960A; }
+.status-red { background: var(--red); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(26,23,20,0.45); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--surface); border-radius: var(--radius-lg); padding: 28px; width: 480px; max-width: 95vw; box-shadow: var(--shadow-md); transform: translateY(8px); transition: transform .2s; }
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-title { font-family: var(--font-display); font-size: 20px; margin-bottom: 20px; }
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 5px; }
+.form-input { font-family: var(--font-body); width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--text); background: var(--surface2); outline: none; }
+.form-input:focus { border-color: var(--accent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 500; z-index: 300; transform: translateY(80px); opacity: 0; transition: all .25s; pointer-events: none; }
+.toast.show { transform: translateY(0); opacity: 1; }
+
+@media (max-width: 1100px) {
+  .main { grid-template-columns: 220px 1fr; }
+  .sidebar-right { display: none; }
+}
+@media (max-width: 700px) {
+  .main { grid-template-columns: 1fr; }
+  .sidebar-left { display: none; }
+  .content { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Tour<span>Sync</span> <span style="font-size:13px;font-weight:400;color:var(--text3);font-family:var(--font-body);margin-left:4px;">Đà Nẵng · Hội An · Huế</span></div>
+  <div class="header-actions">
+    <div class="badge-live">Live</div>
+    <button class="btn" onclick="copyShareLink()">📋 Sao chép link</button>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Thêm hoạt động</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- LEFT SIDEBAR -->
+<div class="sidebar-left">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Lịch trình</div>
+    <div class="day-nav-item active" onclick="switchDay(0,this)">
+      <div class="day-num-badge">1</div>
+      <div class="day-nav-info"><div class="day-nav-title">Đến Đà Nẵng · Hội An</div><div class="day-nav-date">24/12/2026</div></div>
+    </div>
+    <div class="day-nav-item" onclick="switchDay(1,this)">
+      <div class="day-num-badge">2</div>
+      <div class="day-nav-info"><div class="day-nav-title">Ba Na Hills</div><div class="day-nav-date">25/12/2026</div></div>
+    </div>
+    <div class="day-nav-item" onclick="switchDay(2,this)">
+      <div class="day-num-badge">3</div>
+      <div class="day-nav-info"><div class="day-nav-title">Đà Nẵng → Huế</div><div class="day-nav-date">26/12/2026</div></div>
+    </div>
+    <div class="day-nav-item" onclick="switchDay(3,this)">
+      <div class="day-num-badge">4</div>
+      <div class="day-nav-info"><div class="day-nav-title">Huế City Tour</div><div class="day-nav-date">27/12/2026</div></div>
+    </div>
+    <div class="day-nav-item" onclick="switchDay(4,this)">
+      <div class="day-num-badge">5</div>
+      <div class="day-nav-info"><div class="day-nav-title">Khởi hành</div><div class="day-nav-date">28/12/2026</div></div>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Thông tin tour</div>
+    <div class="tour-meta">
+      <div class="tour-meta-row"><span class="tour-meta-key">Khách</span><span class="tour-meta-val">4 pax · 18+</span></div>
+      <div class="tour-meta-row"><span class="tour-meta-key">Phong cách</span><span class="tour-meta-val">Adventurous</span></div>
+      <div class="tour-meta-row"><span class="tour-meta-key">Xe</span><span class="tour-meta-val">D-Car 9 chỗ</span></div>
+      <div class="tour-meta-row"><span class="tour-meta-key">Giá (có ăn)</span><span class="tour-meta-val">$590/pax</span></div>
+      <div class="tour-meta-row"><span class="tour-meta-key">Tổng nhóm</span><span class="tour-meta-val">$2,360</span></div>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Người dùng online</div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;"><div class="avatar avatar-a">KV</div><span>Công ty KV</span><span style="margin-left:auto;font-size:10px;color:var(--green);font-weight:600;">● Online</span></div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;"><div class="avatar avatar-b">AG</div><span>Agency ĐN</span><span style="margin-left:auto;font-size:10px;color:var(--text3);font-weight:600;">● Online</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content" id="main-content">
+</div>
+
+<!-- RIGHT SIDEBAR -->
+<div class="sidebar-right">
+  <div class="panel-title">Trao đổi</div>
+  <div class="comment-list" id="comment-list">
+    <div class="comment">
+      <div class="comment-header"><div class="avatar avatar-a">KV</div><span class="comment-name">Công ty KV</span><span class="comment-time">10:23</span></div>
+      <div class="comment-text">Bạn ơi, mình muốn thêm đạp xe Trà Quế vào Day 1, bỏ bảo tàng Sa Huỳnh nhé</div>
+    </div>
+    <div class="comment">
+      <div class="comment-header"><div class="avatar avatar-b">AG</div><span class="comment-name">Agency ĐN</span><span class="comment-time">10:31</span></div>
+      <div class="comment-text">Ok bên mình sẽ book thêm xe đạp, giá ~290k/pax. Confirm nhé?</div>
+    </div>
+    <div class="comment">
+      <div class="comment-header"><div class="avatar avatar-a">KV</div><span class="comment-name">Công ty KV</span><span class="comment-time">10:45</span></div>
+      <div class="comment-text">Confirmed ✓ Day 2 chiều cũng thêm jet ski Mỹ Khê cho khách nhé Đạt!</div>
+    </div>
+  </div>
+  <div class="comment-input-wrap">
+    <div class="user-select">
+      <button class="user-btn selected-a" id="user-a-btn" onclick="selectUser('a')"><div class="avatar avatar-a" style="width:18px;height:18px;font-size:9px;">KV</div> KV</button>
+      <button class="user-btn" id="user-b-btn" onclick="selectUser('b')"><div class="avatar avatar-b" style="width:18px;height:18px;font-size:9px;">AG</div> Agency</button>
+    </div>
+    <textarea class="comment-input" id="comment-text" rows="2" placeholder="Nhập tin nhắn..."></textarea>
+    <button class="btn btn-primary" onclick="addComment()" style="width:100%;">Gửi</button>
+  </div>
+
+  <div style="margin-top:24px;">
+    <div class="panel-title">Báo giá</div>
+    <div class="price-box">
+      <div class="price-row"><span class="price-key">Tour (có ăn)</span><span>$590/pax</span></div>
+      <div class="price-row"><span class="price-key">Đạp xe Trà Quế</span><span style="color:var(--blue);">+$13/pax</span></div>
+      <div class="price-row"><span class="price-key">Jet ski Mỹ Khê</span><span style="color:var(--blue);">+$25/pax</span></div>
+      <div class="price-row"><span class="price-key">Ca Huế tối</span><span style="color:var(--blue);">+$4/pax</span></div>
+      <div class="price-row"><span class="price-key">Tips (5 ngày)</span><span>$30/pax</span></div>
+      <div class="price-row"><span class="price-key">Tổng ước tính</span><span>$662/pax</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;">
+    <div class="panel-title" style="font-size:15px;margin-bottom:10px;">Trạng thái</div>
+    <div class="status-row">
+      <div class="status-item"><span>Xe limousine</span><div style="display:flex;align-items:center;gap:5px;"><div class="status-dot status-green"></div><span style="font-size:11px;color:var(--green);">Đã confirm</span></div></div>
+      <div class="status-item"><span>Vé tàu Hải Vân</span><div style="display:flex;align-items:center;gap:5px;"><div class="status-dot status-amber"></div><span style="font-size:11px;color:#D4960A;">Đang book</span></div></div>
+      <div class="status-item"><span>Ba Na Hills</span><div style="display:flex;align-items:center;gap:5px;"><div class="status-dot status-green"></div><span style="font-size:11px;color:var(--green);">Đã confirm</span></div></div>
+      <div class="status-item"><span>Đạp xe Trà Quế</span><div style="display:flex;align-items:center;gap:5px;"><div class="status-dot status-amber"></div><span style="font-size:11px;color:#D4960A;">Chờ confirm</span></div></div>
+      <div class="status-item"><span>Jet ski Mỹ Khê</span><div style="display:flex;align-items:center;gap:5px;"><div class="status-dot status-red"></div><span style="font-size:11px;color:var(--red);">Chưa book</span></div></div>
+      <div class="status-item"><span>Khách sạn Huế</span><div style="display:flex;align-items:center;gap:5px;"><div class="status-dot status-green"></div><span style="font-size:11px;color:var(--green);">Đã confirm</span></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">Thêm hoạt động mới</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Ngày</label>
+        <select class="form-input" id="modal-day">
+          <option value="0">Ngày 1 – 24/12</option>
+          <option value="1">Ngày 2 – 25/12</option>
+          <option value="2">Ngày 3 – 26/12</option>
+          <option value="3">Ngày 4 – 27/12</option>
+          <option value="4">Ngày 5 – 28/12</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Giờ bắt đầu</label>
+        <input type="time" class="form-input" id="modal-time" value="09:00">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tên hoạt động</label>
+      <input type="text" class="form-input" id="modal-title" placeholder="VD: Kayak sông Hương">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Chi tiết / ghi chú</label>
+      <input type="text" class="form-input" id="modal-sub" placeholder="VD: Book trước · ~15–20$/thuyền đôi">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Thời lượng</label>
+        <input type="text" class="form-input" id="modal-dur" placeholder="VD: ~1.5 tiếng">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Loại</label>
+        <select class="form-input" id="modal-type">
+          <option value="add">🔵 Đề xuất thêm</option>
+          <option value="og">⚫ Lịch gốc agency</option>
+          <option value="tr">🟡 Di chuyển</option>
+          <option value="ml">🟢 Bữa ăn</option>
+          <option value="fr">⬜ Tự do</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="saveActivity()">Thêm vào lịch ✓</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS = [
+  {
+    title: 'Đến Đà Nẵng & Hội An',
+    date: '24/12/2026 · Christmas Eve',
+    orig: '~7.5 tiếng',
+    added: '+2 tiếng',
+    note: 'Bỏ Bảo tàng Sa Huỳnh (~45 phút) đủ thời gian thêm tour đạp xe Trà Quế. Nên sắp xếp đạp xe buổi sáng trước khi vào phố cổ.',
+    items: [
+      {time:'09:00',type:'tr',title:'Đón sân bay – check-in khách sạn',sub:'Sân bay Đà Nẵng → Four Points Sheraton',dur:'~1 tiếng'},
+      {time:'10:00',type:'tr',title:'Di chuyển Đà Nẵng → Hội An',sub:'Xe D-Car limousine, ~30 phút',dur:'~30 phút'},
+      {time:'10:30',type:'add',title:'+ Đạp xe làng Trà Quế',sub:'Đề xuất – cách trung tâm 3km · ~290k/pax',dur:'~1.5–2 tiếng cần thêm'},
+      {time:'12:30',type:'ml',title:'Lunch tại Hội An',sub:'Lịch gốc',dur:'~1 tiếng'},
+      {time:'13:30',type:'og',title:'Chùa Phúc Kiến',sub:'Lịch gốc – kiến trúc Hoa-Nhật độc đáo',dur:'~30–45 phút'},
+      {time:'14:30',type:'og',title:'Cầu Nhật Bản + Bảo tàng Sa Huỳnh',sub:'Lịch gốc · Gợi ý: bỏ bảo tàng để tiết kiệm ~45 phút',dur:'~1–1.5 tiếng'},
+      {time:'16:00',type:'fr',title:'Tự do dạo phố cổ',sub:'Lịch gốc',dur:'~1 tiếng'},
+      {time:'17:30',type:'og',title:'Thuyền thả đèn hoa đăng sông Hoài',sub:'Lịch gốc – hoạt động đẹp nhất ngày này',dur:'~1–1.5 tiếng'},
+      {time:'19:00',type:'tr',title:'Về Đà Nẵng',sub:'~30 phút',dur:'~30 phút'},
+      {time:'20:00',type:'ml',title:'Christmas Eve Dinner',sub:'Lịch gốc · $40/pax',dur:'~1.5 tiếng'},
+    ]
+  },
+  {
+    title: 'Ba Na Hills',
+    date: '25/12/2026 · Christmas Day',
+    orig: '~10 tiếng',
+    added: '+1.5 tiếng',
+    note: 'Nên lên Ba Na lúc 8h để có tối đa thời gian cho Fantasy Park. Jet ski / parasailing book tại chỗ bãi Mỹ Khê, không cần đặt trước.',
+    items: [
+      {time:'07:30',type:'ml',title:'Ăn sáng khách sạn',sub:'Lịch gốc',dur:'~30 phút'},
+      {time:'08:00',type:'tr',title:'Di chuyển lên Ba Na Hills',sub:'Khách sạn → bến cáp treo · nên đi sớm',dur:'~30 phút'},
+      {time:'08:30',type:'og',title:'Cáp treo lên đỉnh + Cầu Vàng',sub:'Lịch gốc · 4 kỷ lục thế giới · check-in 1,400m',dur:'~1.5 tiếng'},
+      {time:'10:00',type:'og',title:'Le Jardin + Linh Ứng + French Village',sub:'Lịch gốc · dạo + chụp ảnh',dur:'~1.5 tiếng'},
+      {time:'11:30',type:'ml',title:'Buffet lunch (Wowpass Silver included)',sub:'Lịch gốc · 100+ món Asian & European',dur:'~1.5 tiếng'},
+      {time:'13:00',type:'og',title:'Fantasy Park – tối đa rides',sub:'Lịch gốc · water slides, fire race track, haunted house',dur:'~2 tiếng – phần adventurous nhất'},
+      {time:'15:30',type:'tr',title:'Xuống cáp treo – về Đà Nẵng',sub:'~30 phút',dur:'~30 phút'},
+      {time:'16:30',type:'og',title:'Tắm biển Mỹ Khê',sub:'Lịch gốc',dur:'~1 tiếng'},
+      {time:'17:30',type:'add',title:'+ Jet ski / Parasailing / Banana boat',sub:'Đề xuất · book tại chỗ dọc bãi · ~$20–30/pax',dur:'~1–1.5 tiếng · tự túc chi phí'},
+      {time:'19:30',type:'ml',title:'Dinner tại Đà Nẵng',sub:'Lịch gốc',dur:'~1.5 tiếng'},
+    ]
+  },
+  {
+    title: 'Đà Nẵng → Huế · Tàu lửa',
+    date: '26/12/2026',
+    orig: '~9 tiếng',
+    added: 'Ngày cân đối – không cần thêm',
+    note: 'Ngày 3 cân đối tốt, không cần thêm hoạt động. Đặt vé tàu SE (tốc hành), chọn ghế bên phải chiều Đà Nẵng → Huế để ngắm biển và đèo.',
+    items: [
+      {time:'07:00',type:'ml',title:'Ăn sáng + check-out khách sạn',sub:'Lịch gốc',dur:'~30 phút'},
+      {time:'07:30',type:'tr',title:'Di chuyển ra ga Đà Nẵng',sub:'~20–30 phút',dur:'~30 phút'},
+      {time:'08:30',type:'og',title:'🚂 Tàu lửa Đà Nẵng → Huế qua Đèo Hải Vân',sub:'HIGHLIGHT ADVENTURE của cả tour · chọn ghế cửa sổ bên phải',dur:'~2.5–3 tiếng'},
+      {time:'11:30',type:'tr',title:'Ga Huế – check-in Grand Royal Riverside',sub:'Lịch gốc',dur:'~1.5 tiếng (di chuyển + nhận phòng)'},
+      {time:'13:00',type:'ml',title:'Lunch tại Huế',sub:'Lịch gốc',dur:'~1 tiếng'},
+      {time:'14:00',type:'og',title:'Tham quan Đại Nội – Kinh Thành Huế',sub:'Lịch gốc · Citadel, Forbidden Purple City, Ngọ Môn',dur:'~2–2.5 tiếng'},
+      {time:'16:30',type:'fr',title:'Nghỉ ngơi tự do',sub:'Dạo bờ sông Hương gần khách sạn',dur:'~1 tiếng'},
+      {time:'18:00',type:'ml',title:'Dinner tại Huế',sub:'Lịch gốc · Thử Bún Bò Huế chính hiệu · (itinerary gốc ghi nhầm "lunch")',dur:'~1.5 tiếng'},
+    ]
+  },
+  {
+    title: 'Huế City Tour',
+    date: '27/12/2026 · Ngày cần nâng cấp nhất',
+    orig: '~8 tiếng',
+    added: '+2 tiếng',
+    note: 'Rút chợ Đông Ba xuống 30 phút là giải phóng ~1 tiếng. Ca Huế sông Hương phù hợp tháng 12 hơn kayak vì Huế mùa này mưa và lạnh.',
+    items: [
+      {time:'08:00',type:'ml',title:'Ăn sáng khách sạn',sub:'Lịch gốc',dur:'~45 phút'},
+      {time:'09:00',type:'og',title:'Lăng Khải Định',sub:'Lịch gốc · kiến trúc độc đáo nhất Huế · nên giữ',dur:'~1–1.5 tiếng'},
+      {time:'10:30',type:'og',title:'Lăng Minh Mạng',sub:'Lịch gốc · hoặc thay bằng đạp xe dạo khu lăng tẩm ven sông',dur:'~1.5 tiếng'},
+      {time:'12:00',type:'ml',title:'Lunch nhà hàng địa phương',sub:'Lịch gốc',dur:'~1 tiếng'},
+      {time:'13:00',type:'og',title:'Thuyền sông Hương → Chùa Thiên Mụ',sub:'Lịch gốc · thuyền rồng truyền thống',dur:'~1.5 tiếng'},
+      {time:'15:00',type:'og',title:'Chợ Đông Ba',sub:'Lịch gốc · nên rút ngắn còn 30 phút',dur:'30 phút'},
+      {time:'15:30',type:'add',title:'+ Workshop hoa giấy Thanh Tiên',sub:'Đề xuất · làng cách Huế ~7km · cần đặt trước',dur:'~1 tiếng cần thêm'},
+      {time:'19:00',type:'ml',title:'Royal Hue Cuisine Dinner',sub:'Lịch gốc · $33/pax · áo dài, Nhã nhạc Cung đình',dur:'~1.5 tiếng'},
+      {time:'20:30',type:'add',title:'+ Thuyền rồng Ca Huế buổi tối',sub:'Đề xuất (thay kayak – tháng 12 lạnh) · ~80–90k/pax · suất 20h',dur:'~1 tiếng · nên book trước'},
+    ]
+  },
+  {
+    title: 'Khởi hành – Bay về',
+    date: '28/12/2026',
+    orig: '~2–3 tiếng',
+    added: 'Tùy giờ bay',
+    note: 'Sân bay Phú Bài cách trung tâm ~15km. Nếu bay chiều (sau 14h), sáng còn dư ~2 tiếng ghé thêm lăng Tự Đức hoặc chợ sáng Huế.',
+    items: [
+      {time:'07:00',type:'ml',title:'Ăn sáng khách sạn',sub:'Lịch gốc',dur:'~45 phút'},
+      {time:'07:45',type:'add',title:'+ Đi bộ / chạy bộ ven sông Hương',sub:'Đề xuất nếu bay chiều · sáng sớm yên tĩnh · miễn phí',dur:'~45 phút'},
+      {time:'08:30',type:'tr',title:'Di chuyển ra sân bay Phú Bài',sub:'Lịch gốc · cách trung tâm ~15km',dur:'~30 phút'},
+      {time:'09:00',type:'fr',title:'Làm thủ tục sân bay',sub:'Nên có mặt trước 2 tiếng với chuyến nội địa',dur:'~1.5 tiếng chờ'},
+      {time:'10:30',type:'tr',title:'Bay về · End of service',sub:'Phụ thuộc giờ bay',dur:''},
+    ]
+  }
+];
+
+let currentDay = 0;
+let currentUser = 'a';
+
+function typeLabel(t){
+  const map = {og:['Lịch gốc','type-og'],add:['Đề xuất','type-add'],tr:['Di chuyển','type-tr'],ml:['Bữa ăn','type-ml'],fr:['Tự do','type-fr']};
+  return map[t] || ['','type-fr'];
+}
+
+function renderDay(idx){
+  const d = DAYS[idx];
+  const content = document.getElementById('main-content');
+  let html = `<div class="day-header">
+    <div class="day-title-row">
+      <div class="day-big-title">Ngày ${idx+1} – ${d.title}</div>
+      <div class="day-date-badge">${d.date}</div>
+    </div>
+    <div class="day-stats">
+      <div class="stat-pill">Lịch gốc: <b>${d.orig}</b></div>
+      <div class="stat-pill added">${d.added}</div>
+    </div>
+  </div>
+  <div class="timeline"><div class="timeline-line"></div>`;
+  d.items.forEach((item,i)=>{
+    const [lbl,cls] = typeLabel(item.type);
+    html += `<div class="tl-item" id="item-${idx}-${i}">
+      <div class="tl-time">${item.time}</div>
+      <div style="position:relative;">
+        <div class="tl-dot ${item.type}"></div>
+        <div class="tl-card ${item.type}" onclick="selectCard(${idx},${i},this)">
+          <div class="tl-card-header">
+            <div class="tl-card-title" id="title-${idx}-${i}">${item.title}</div>
+            <span class="tl-type-badge ${cls}">${lbl}</span>
+          </div>
+          ${item.sub?`<div class="tl-card-sub">${item.sub}</div>`:''}
+          ${item.dur?`<div class="tl-card-dur"><b>${item.dur}</b></div>`:''}
+          <div class="edit-actions" id="edit-${idx}-${i}" style="display:none;">
+            <button class="btn-sm green" onclick="saveEdit(${idx},${i},event)">✓ Lưu</button>
+            <button class="btn-sm red" onclick="deleteItem(${idx},${i},event)">✕ Xóa</button>
+            <button class="btn-sm" onclick="cancelEdit(${idx},${i},event)">Hủy</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html += `</div>
+  <button class="add-activity-btn" onclick="openAddModal(${idx})">+ Thêm hoạt động vào ngày ${idx+1}</button>
+  <div class="tl-note-box">💡 ${d.note}</div>`;
+  content.innerHTML = html;
+}
+
+function switchDay(idx, el){
+  currentDay = idx;
+  document.querySelectorAll('.day-nav-item').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  renderDay(idx);
+}
+
+let editingCard = null;
+function selectCard(dayIdx, itemIdx, el){
+  if(editingCard){
+    const [od,oi] = editingCard;
+    cancelEdit(od,oi,null);
+  }
+  editingCard = [dayIdx,itemIdx];
+  const titleEl = document.getElementById(`title-${dayIdx}-${itemIdx}`);
+  titleEl.contentEditable = 'true';
+  titleEl.focus();
+  document.getElementById(`edit-${dayIdx}-${itemIdx}`).style.display='flex';
+}
+
+function saveEdit(dayIdx,itemIdx,e){
+  if(e) e.stopPropagation();
+  const titleEl = document.getElementById(`title-${dayIdx}-${itemIdx}`);
+  DAYS[dayIdx].items[itemIdx].title = titleEl.innerText;
+  titleEl.contentEditable = 'false';
+  document.getElementById(`edit-${dayIdx}-${itemIdx}`).style.display='none';
+  editingCard = null;
+  showToast('Đã lưu thay đổi ✓');
+}
+
+function cancelEdit(dayIdx,itemIdx,e){
+  if(e) e.stopPropagation();
+  const titleEl = document.getElementById(`title-${dayIdx}-${itemIdx}`);
+  titleEl.innerText = DAYS[dayIdx].items[itemIdx].title;
+  titleEl.contentEditable = 'false';
+  document.getElementById(`edit-${dayIdx}-${itemIdx}`).style.display='none';
+  editingCard = null;
+}
+
+function deleteItem(dayIdx,itemIdx,e){
+  if(e) e.stopPropagation();
+  if(!confirm('Xóa hoạt động này?')) return;
+  DAYS[dayIdx].items.splice(itemIdx,1);
+  renderDay(dayIdx);
+  showToast('Đã xóa hoạt động');
+}
+
+function openAddModal(dayIdx){
+  if(dayIdx !== undefined) document.getElementById('modal-day').value = dayIdx;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e){ if(e.target===document.getElementById('modal')) closeModal(); }
+
+function saveActivity(){
+  const dayIdx = parseInt(document.getElementById('modal-day').value);
+  const time = document.getElementById('modal-time').value;
+  const title = document.getElementById('modal-title').value.trim();
+  const sub = document.getElementById('modal-sub').value.trim();
+  const dur = document.getElementById('modal-dur').value.trim();
+  const type = document.getElementById('modal-type').value;
+  if(!title){ alert('Vui lòng nhập tên hoạt động'); return; }
+  DAYS[dayIdx].items.push({time,type,title,sub,dur});
+  DAYS[dayIdx].items.sort((a,b)=>a.time.localeCompare(b.time));
+  closeModal();
+  document.getElementById('modal-title').value='';
+  document.getElementById('modal-sub').value='';
+  document.getElementById('modal-dur').value='';
+  if(currentDay === dayIdx) renderDay(dayIdx);
+  showToast('Đã thêm hoạt động vào Ngày '+(dayIdx+1)+' ✓');
+}
+
+function selectUser(u){
+  currentUser = u;
+  document.getElementById('user-a-btn').className = 'user-btn' + (u==='a'?' selected-a':'');
+  document.getElementById('user-b-btn').className = 'user-btn' + (u==='b'?' selected-b':'');
+}
+
+function addComment(){
+  const text = document.getElementById('comment-text').value.trim();
+  if(!text) return;
+  const now = new Date();
+  const time = now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  const isA = currentUser === 'a';
+  const name = isA ? 'Công ty KV' : 'Agency ĐN';
+  const avatarCls = isA ? 'avatar-a' : 'avatar-b';
+  const initials = isA ? 'KV' : 'AG';
+  const div = document.createElement('div');
+  div.className = 'comment';
+  div.innerHTML = `<div class="comment-header"><div class="avatar ${avatarCls}">${initials}</div><span class="comment-name">${name}</span><span class="comment-time">${time}</span></div><div class="comment-text">${text}</div>`;
+  document.getElementById('comment-list').appendChild(div);
+  document.getElementById('comment-text').value = '';
+  div.scrollIntoView({behavior:'smooth'});
+  showToast('Đã gửi tin nhắn ✓');
+}
+
+function copyShareLink(){
+  navigator.clipboard.writeText(window.location.href).then(()=>{
+    showToast('Đã sao chép link chia sẻ ✓');
+  }).catch(()=>{ showToast('Link: '+window.location.href); });
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+renderDay(0);
+</script>
+</body>
+</html>
