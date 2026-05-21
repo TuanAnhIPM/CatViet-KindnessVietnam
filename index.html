@@ -82,14 +82,10 @@ body { font-family: var(--font-body); background: var(--bg); color: var(--text);
 
 /* TIMELINE */
 .timeline { position: relative; }
-.timeline-line { position: absolute; left: 52px; top: 0; bottom: 0; width: 1px; background: var(--border); z-index: 0; }
+.timeline-line { display: none; }
 .tl-item { display: grid; grid-template-columns: 52px 1fr; gap: 0; margin-bottom: 8px; position: relative; z-index: 1; }
 .tl-time { text-align: right; padding-right: 16px; padding-top: 12px; font-size: 11px; color: var(--text3); font-weight: 500; white-space: nowrap; }
-.tl-dot { position: absolute; left: 48px; top: 14px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--surface); background: var(--border2); z-index: 2; }
-.tl-dot.og { background: var(--text2); }
-.tl-dot.add { background: var(--blue); }
-.tl-dot.tr { background: var(--accent2); }
-.tl-dot.ml { background: var(--green); }
+.tl-dot { display: none; }
 .tl-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-left: 16px; transition: all .2s; }
 .tl-card:hover { border-color: var(--border2); box-shadow: var(--shadow); transform: translateY(-1px); }
 .tl-card.og { }
